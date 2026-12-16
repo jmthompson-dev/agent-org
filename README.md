@@ -15,7 +15,7 @@ Plain Claude Code will happily take a one-line request, change a dozen files, an
 | | |
 |---|---|
 | Version | 0.2.4 (tagged releases from 0.2.0) |
-| Tests | 69 automated tests (`node tests/run.mjs`) |
+| Tests | 419 automated tests across 5 suites (`node tests/run.mjs`) |
 | Validation | Live release checklists for every version in `reports/`; level classification consistent across 5 prompts × 10 runs |
 | Known gaps | Listed honestly in [`plugin/README.md`](plugin/README.md#known-enforcement-gaps) |
 | Next | v0.3: engineering memory (corrections, decisions, templates). See [`docs/v0.3-plan.md`](docs/v0.3-plan.md) |
