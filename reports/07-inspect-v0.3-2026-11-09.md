@@ -272,11 +272,11 @@ All seven questions are closed. The plan edits in §4 still apply to `docs/v0.3-
 - **Deleted:**
   - `~/.claude/projects/-private-tmp-…-scratchpad-07-probe/` (an empty `memory/` created by auto memory during P1)
   - `~/.claude/projects/-private-tmp-…-scratchpad-07-probe-repo/` (two sessions plus subagent transcripts)
-  - `/private/tmp/claude-502/-private-tmp-…-scratchpad-07-probe-repo/` (task outputs)
+  - `<tmp>/-private-tmp-…-scratchpad-07-probe-repo/` (task outputs)
   - the temp cwd `/var/folders/…/T/p7-xS1Nv6`
   - **`~/.agent-org/state/3c15d464-…/` and `~/.agent-org/state/b4c6d4fc-…/`**: dispatch records the installed v0.2 `record.mjs` wrote for the two probe sessions. Their content was only `dispatch: {<id>: {agentType: "probe:lessoner"}}`
 - **Checked afterwards:**
-  - no probe slugs under `~/.claude/projects`, and no probe directories under `/private/tmp/claude-502`
+  - no probe slugs under `~/.claude/projects`, and no probe directories under `<tmp>`
   - `~/.agent-org/` holds `audit backups intents state`, as before
   - `state/` holds only the pre-existing `audit-agent-org.head`, `b002a4fa…` and `f18b37e1…`
   - `~/.agent-org/audit/agent-org.jsonl` is unchanged (1278 bytes, Nov 8 19:58)

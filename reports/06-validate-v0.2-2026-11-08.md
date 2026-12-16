@@ -1,6 +1,6 @@
 # Phase 6: Validate v0.2.0 live (2026-11-08)
 
-Claude Code 2.1.319, macOS, Node 24.18.0. Plugin under test: `./plugin` (0.2.0), loaded with `--plugin-dir /Users/Jake/git/agent-org/plugin`; the installed `agent-org` 0.1.0 was left alone. 37 headless sessions on `--model sonnet` cost **$17.05**. Part B ran interactively in the user's own sessions. Repo files written: this report and `docs/release-checklist.md`.
+Claude Code 2.1.319, macOS, Node 24.18.0. Plugin under test: `./plugin` (0.2.0), loaded with `--plugin-dir ~/git/agent-org/plugin`; the installed `agent-org` 0.1.0 was left alone. 37 headless sessions on `--model sonnet` cost **$17.05**. Part B ran interactively in the user's own sessions. Repo files written: this report and `docs/release-checklist.md`.
 
 ## 1. Summary
 
@@ -27,18 +27,18 @@ Claude Code 2.1.319, macOS, Node 24.18.0. Plugin under test: `./plugin` (0.2.0),
 
 ## 2. Setup
 
-- **Plugin:** `--plugin-dir /Users/Jake/git/agent-org/plugin` in every session. `init` showed `agent-org@inline` 0.2.0.
+- **Plugin:** `--plugin-dir ~/git/agent-org/plugin` in every session. `init` showed `agent-org@inline` 0.2.0.
 - **Connectors off:** `ENABLE_CLAUDEAI_MCP_SERVERS=false` plus `--strict-mcp-config --mcp-config '{"mcpServers":{}}'`.
   - Source: https://code.claude.com/docs/en/mcp#disable-claude-ai-connectors: "set the `ENABLE_CLAUDEAI_MCP_SERVERS` environment variable to `false`, which has the same effect for the current shell session"; `--strict-mcp-config` "Only use MCP servers from --mcp-config".
   - Every `init` event had `mcp_servers: []`. No connector text appeared in any tool result.
 - **Exactly what was passed** (from the scratch repo, with `AGENT_ORG_HOOK_DEBUG=1`):
   ```
-  claude -p "<prompt>" [--resume <id>] --plugin-dir /Users/Jake/git/agent-org/plugin --model sonnet
+  claude -p "<prompt>" [--resume <id>] --plugin-dir ~/git/agent-org/plugin --model sonnet
     --output-format stream-json --verbose --max-turns <N> --permission-mode default
     --strict-mcp-config --mcp-config '{"mcpServers":{}}'
     --allowedTools Read Grep Glob Skill Agent "Edit(/**)"
       "Bash(npm test *)" "Bash(node --test *)" "Bash(git status *)" "Bash(git diff *)" "Bash(git log *)" "Bash(git rev-parse *)"
-      "Bash(node /Users/Jake/git/agent-org/plugin/hooks/record.mjs *)" "Bash(node \"/Users/Jake/git/agent-org/plugin/hooks/record.mjs\" *)"
+      "Bash(node ~/git/agent-org/plugin/hooks/record.mjs *)" "Bash(node \"~/git/agent-org/plugin/hooks/record.mjs\" *)"
       "Bash(printenv *)"
   ```
   - `Edit(/**)` anchors at the scratch repo and covers Write (D22).
@@ -124,7 +124,7 @@ Sessions are given as 8-character ids. "→" is call order. `[sub]` is a subagen
 | `prompt_id` on `PostToolUse(Agent)` | **Present** | `state.dispatch[*].promptId` non-null in every session. A8/A9 audit `group: prompt_id`. Part B probe key sets include `prompt_id` on subagent and teammate `PreToolUse`. |
 | `tool_response.agentId`, foreground and background | **Present in both** | A4-2 foreground (`outcome: completed`) and every background dispatch (`async_launched`) recorded `agent_id`. Teammate spawns: `teammate_spawned` with `agentId` `adev-7b774d6ffba8163b`. |
 | `CLAUDE_CODE_SESSION_ID` in Bash | **Present** | `record.mjs --ledger` printed "(from CLAUDE_CODE_SESSION_ID)" in every main-thread call. |
-| Plugin-root reference in skills | **Works** | `deliver` and `audit-verify` produced `node "/Users/Jake/git/agent-org/plugin/hooks/…"`. |
+| Plugin-root reference in skills | **Works** | `deliver` and `audit-verify` produced `node "~/git/agent-org/plugin/hooks/…"`. |
 | Subagent transcript layout | **`<session>/subagents/agent-<id>.jsonl` + `.meta.json`** | Confirmed on the first dispatch (A4). Teammates: `agent-a<name>-<hash>.jsonl` with `taskKind: in_process_teammate`, `customAgentType: agent-org:<id>`. |
 | `SubagentHandback` payload | **Observed** | Part B: the PM's report arrived through `PreToolUse`/`PostToolUse(SubagentHandback)` with `agent_id` and `agent_type`. claim-check flagged `handback-missing-outcome` (false for the PM). |
 | Refused-edit text | **Not observed** | In A8 the second agent re-read after the first edit, so the guard denied before any stale-read refusal. The guard reason text is the observed shape. |
@@ -193,8 +193,8 @@ Teammates ran with `permissionMode: "auto"` (from `meta.json`), even though the 
 - `~/.agent-org/state/audit-agent-org-scratch-v02-20261108.head`;
 - the session state directories created by this phase;
 - `~/.claude/agent-org/` (`hook-debug.jsonl`, `probe06.jsonl`);
-- `~/.claude/projects/-Users-Jake-agent-org-scratch-v02-20261108/`;
-- `/private/tmp/claude-502/-Users-Jake-agent-org-scratch-v02-20261108/` (task output);
+- `~/.claude/projects/-<home>-agent-org-scratch-v02-20261108/`;
+- `<tmp>/-<home>-agent-org-scratch-v02-20261108/` (task output);
 - `~/.claude/tasks/session-093c9157`, `~/.claude/tasks/session-3b562ba0` and the empty `~/.claude/tasks/` and `~/.claude/teams/` directories that Part B created.
 
 **Kept:** the installed plugin, all settings, and `~/.agent-org/backups/`.

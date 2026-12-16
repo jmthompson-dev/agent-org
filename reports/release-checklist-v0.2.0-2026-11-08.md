@@ -1,6 +1,6 @@
 # Release checklist v0.2.0 (Phase 6c, 2026-11-08)
 
-`docs/release-checklist.md` steps 1–12, plus H1 and X1–X3 from `prompts/06c-team-and-checklist-v0.2.md`, run against `./plugin` loaded with `--plugin-dir /Users/Jake/git/agent-org/plugin`.
+`docs/release-checklist.md` steps 1–12, plus H1 and X1–X3 from `prompts/06c-team-and-checklist-v0.2.md`, run against `./plugin` loaded with `--plugin-dir ~/git/agent-org/plugin`.
 
 ## 1. Summary
 
@@ -160,13 +160,13 @@ Not test sessions:
 - the scratch repo;
 - `~/.agent-org/intents/agent-org-scratch-v02c-20261108/`, its audit log and head file;
 - the 7 session state directories, and the now-empty `~/.agent-org/{intents,audit,state}` (absent before);
-- `~/.claude/projects/-Users-Jake-agent-org-scratch-v02c-20261108/` and its `/private/tmp/claude-502/…` task output;
+- `~/.claude/projects/-<home>-agent-org-scratch-v02c-20261108/` and its `<tmp>/…` task output;
 - `~/.claude/teams/` (absent before);
 - `~/.claude/tasks/session-{0089eee6,4addd8ed,6be279b2,859ea49f,8c1b5db8,7ab95725,4b6523d7,e7b6f2a2}`.
 
 **Kept:**
 - the installed plugin, `~/.agent-org/backups/`, and settings (see above);
-- the two mistaken sessions' transcripts in `~/.claude/projects/-Users-Jake-git-agent-org/` (your project history, not scratch);
+- the two mistaken sessions' transcripts in `~/.claude/projects/-<home>-git-agent-org/` (your project history, not scratch);
 - evidence copies (transcripts, audit, state, intents, debug log, diffs) in this session's scratchpad (`…/scratchpad/06c/evidence/`).
 
 **Cost:**

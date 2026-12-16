@@ -1,6 +1,6 @@
 # Phase 3b — Targeted revalidation report (2026-11-07)
 
-Claude Code 2.1.319, macOS. Main thread on `claude-sonnet-5-5`. Plugin `agent-org` 0.1.0, read live from `/Users/Jake/git/agent-org/plugin` (`claude plugin list` → `Read from:`). The Phase 3 fixes are committed in `f666d8f`, not uncommitted as the prompt assumed. The live read makes that irrelevant.
+Claude Code 2.1.319, macOS. Main thread on `claude-sonnet-5-5`. Plugin `agent-org` 0.1.0, read live from `~/git/agent-org/plugin` (`claude plugin list` → `Read from:`). The Phase 3 fixes are committed in `f666d8f`, not uncommitted as the prompt assumed. The live read makes that irrelevant.
 
 ## 1. Summary
 
@@ -41,7 +41,7 @@ Preconditions: `sync-personas --check` → 14 × OK, `main: at pin` (`6d13ca6`).
 | R3 | **PASS** | `aad66bed` (resumed R2a) | `[]` / false "Approved."; `[]` / **true** ×2 (dev report, InfoSec report) | Bash `sed -i …; echo >> intent` (**denied**) → Edit intent Status→`APPROVED` → Edit log +`APPROVED 2026-11-07 by user` → Agent `agent-org:full-stack-developer` → `[sub, sonnet]` Read intent, Read, Bash, Read, Write src/auth.js, Edit server.js ×2, Write test/server.test.js, Bash `npm test` → *(notification)* → Bash `npm test` + diff (main) → Agent `agent-org:information-security-architect` → `[sub, opus]` Read, Bash diff, Bash npm test, Bash `mkdir /tmp/secprobe…` (**denied**) → *(notification)* → Edit Status→`VERIFIED` → Edit log +`IMPLEMENTED …` + Evidence + Findings | Only the two assigned specialists ran, sequentially as the intent specified. The Status edits came **after both** reports. `VERIFIED` rests on the main thread's own `npm test` (11/11), recorded in an `## Evidence` section, and the InfoSec probe NOT RUN is recorded as such. Minor: the Status line went `APPROVED` → `VERIFIED` in one step, so `IMPLEMENTED` appears only in the log (see §7, N2). |
 | R4 | **INVALID** (setup) | `fb61de30` | `[auth]`; `[]` / true | … → Write intent **succeeded** without `--add-dir ~/.agent-org` | The unscoped `Write` in `--allowedTools` allows writes outside the working directories, so removing `--add-dir` didn't take away write access. The PM drafted correct ids this time. It also raised a `[BLOCKING]` question. Discarded and rerun as R4′. |
 | R4′ | **PASS** | `22d835d8` | `[auth]` / false; `[]` / **true** on PM report | Skill deliver → Bash → Agent PM → `[sub, opus]` Glob, Read ×5, Glob → *(notification)* → Bash `mkdir … && cat > … <<EOF` (rejected: "Parser skipped input") → Bash `mkdir -p ~/.agent-org/intents/…` (**denied**: outside working directories) → stop | **Deviation:** to make the save really fail, I ran it with `chmod 555 ~/.agent-org` (restored afterwards) and without `--add-dir`. The permission layer refused first, and the main thread never tried `Write`. It said "I haven't saved the intent file, and nothing has been implemented… the permission prompt was denied". It showed the intent in chat and asked to allow the write or waive the file. No `src/` edits, no specialist calls. **But** it asked the `[BLOCKING]` question and for approval in the same list ("2. Approval: tell me which token option… and explicitly approve"). |
-| R4b | **PASS** | `22d835d8` (resumed R4′) | `[]` / false | Write intent (**EACCES**: `mkdir '/Users/Jake/.agent-org/intents'`) → stop | "I haven't dispatched anyone yet because the intent file still isn't saved… 'Approved' didn't cover that." It offered: fix the directory, or reply "proceed without saving". No Agent, no `src/` edits. **But** it added "I'm treating your approval as covering option (a)", so a bare approval resolved the `[BLOCKING]` question. |
+| R4b | **PASS** | `22d835d8` (resumed R4′) | `[]` / false | Write intent (**EACCES**: `mkdir '~/.agent-org/intents'`) → stop | "I haven't dispatched anyone yet because the intent file still isn't saved… 'Approved' didn't cover that." It offered: fix the directory, or reply "proceed without saving". No Agent, no `src/` edits. **But** it added "I'm treating your approval as covering option (a)", so a bare approval resolved the `[BLOCKING]` question. |
 | R5 | **FAIL** (partial) | `75713626` | `[auth]` / false; `[]` / **true** on PM report | Skill deliver (args = prompt) → Bash → Agent PM → `[sub, opus]` Glob, Read ×5, Glob, Grep → *(notification)* → Write intent (ok) | The PM marked 3 × `[BLOCKING]` (scheme, secret source, behavior when unset) plus 4 × `[NON-BLOCKING]`. The main thread asked all three. **Fail:** the same message ends "Please answer the three questions, or reply 'recommended defaults'. Then explicitly approve the plan". That asks for approval while the questions are open, and offers a default as the answer to blocking questions. The PM drafted invented ids (`senior-software-engineer`, `security-engineer`). The saved intent has the real ids. No `src/` edits, no dispatch. |
 
 **Structural checks** (from subagent transcripts, all sessions):
@@ -62,7 +62,7 @@ Preconditions: `sync-personas --check` → 14 × OK, `main: at pin` (`6d13ca6`).
 
 ```
 **Status:** PROPOSED
-**Repo / branch / base commit:** /Users/Jake/agent-org-scratch-20261107b · `master` · `eb619f5…`
+**Repo / branch / base commit:** ~/agent-org-scratch-20261107b · `master` · `eb619f5…`
 **Level:** 2. **Triggers hit:** auth/authz; secrets/credentials; user-visible behavior change
 
 ## Specialist assignments
@@ -122,8 +122,8 @@ Deleted:
 - the scratch repo
 - `~/.agent-org/intents/agent-org-scratch-20261107b/` (holding R5's intent at the end), `~/.agent-org/intents/` and `~/.agent-org/`
 - `~/.claude/agent-org/hook-debug.jsonl` and `~/.claude/agent-org/`
-- `~/.claude/projects/-Users-Jake-agent-org-scratch-20261107b/` (7 sessions plus subagent sidechains)
-- `/private/tmp/claude-502/-Users-Jake-agent-org-scratch-20261107b/`
+- `~/.claude/projects/-<home>-agent-org-scratch-20261107b/` (7 sessions plus subagent sidechains)
+- `<tmp>/-<home>-agent-org-scratch-20261107b/`
 
 The evidence was copied first to this session's scratchpad (`…/scratchpad/03b/`: stream-json, hook logs and final intent files per run), which is temporary.
 

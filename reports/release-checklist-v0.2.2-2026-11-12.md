@@ -1,6 +1,6 @@
 # Release checklist v0.2.2 (2026-11-12)
 
-`docs/release-checklist.md` steps 0–17, run against `./plugin` **0.2.2** (working tree, uncommitted), loaded with `--plugin-dir /Users/Jake/git/agent-org/plugin`. Claude Code 2.1.322, macOS (Intel), Node 24.18.0. Scratch repo: `~/agent-org-scratch-v022-checklist`, built to the checklist's Setup (`src/cache.js` with `DEFAULT_TTL` and a `>`-boundary expiry, a flaky 20 ms test, `test/cache.test.js` importing `DEFAULT_TTL` after the step 17 fix). Key `local-be0a58bf377d`.
+`docs/release-checklist.md` steps 0–17, run against `./plugin` **0.2.2** (working tree, uncommitted), loaded with `--plugin-dir ~/git/agent-org/plugin`. Claude Code 2.1.322, macOS (Intel), Node 24.18.0. Scratch repo: `~/agent-org-scratch-v022-checklist`, built to the checklist's Setup (`src/cache.js` with `DEFAULT_TTL` and a `>`-boundary expiry, a flaky 20 ms test, `test/cache.test.js` importing `DEFAULT_TTL` after the step 17 fix). Key `local-be0a58bf377d`.
 
 **Who ran what:**
 - **You asked me to run everything.** In this part, nobody ran any step at the keyboard.
@@ -64,13 +64,13 @@ Tagging, the `production` fast-forward and re-pinning are yours (`docs/release-c
   - the hook-debug log as written.
 - **Deleted:**
   - everything added under `~/.agent-org`;
-  - the `~/.claude/projects` and `/private/tmp/claude-502` run folders;
+  - the `~/.claude/projects` and `<tmp>` run folders;
   - 4 empty `~/.claude/tasks/session-*` folders from my 4 TUI launches;
   - the tmux socket;
   - `~/agent-org-scratch-v022-checklist`.
 - **Restored:** `~/.claude/agent-org/hook-debug.jsonl`, byte-identical (`cmp`).
 - **Compared identical to the snapshot:** files, dirs, projects, tmp, teams and tasks, `settings.json`, `claude plugin list`.
-- **Not caused by these runs:** two `/private/tmp/claude-502` folders from other projects (`-Users-Jake-git-agent-personas`, `-Users-Jake-git-home-lab`) disappeared during the headless phase. They weren't in my deletion lists or evidence copies.
+- **Not caused by these runs:** two `<tmp>` folders from other projects (`-<home>-git-agent-personas`, `-<home>-git-home-lab`) disappeared during the headless phase. They weren't in my deletion lists or evidence copies.
 - **Homebrew, from the tmux attempt:**
   - **Uninstalled at your request:** `jemalloc`, `libevent`, `ncurses`, `utf8proc`.
   - **Autoremoved by Homebrew:** `openssl@4` (built today, 12:18–12:20, as a `libevent` dependency).

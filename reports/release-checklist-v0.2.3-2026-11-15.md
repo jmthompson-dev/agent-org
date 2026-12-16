@@ -81,7 +81,7 @@ So D35's "keep every protection" doesn't hold for docs with credential content. 
 ## Cleanup
 
 - **Snapshot:** taken before the run (`~/.agent-org` file list, `hook-debug.jsonl`, `~/.claude/teams` and `tasks`, `settings.json` hash).
-- **Evidence copied** to `/private/tmp/claude-502/-Users-Jake-git-agent-org/f4fc5e21-b6ad-40e1-9264-ab3e1e7415ab/scratchpad/v023/full/evidence/` (13 MB):
+- **Evidence copied** to `<tmp>/-<home>-git-agent-org/f4fc5e21-b6ad-40e1-9264-ab3e1e7415ab/scratchpad/v023/full/evidence/` (13 MB):
   - the 54 added `~/.agent-org` files (audit logs, intents, state);
   - the transcripts;
   - every scratch repo;
@@ -90,8 +90,8 @@ So D35's "keep every protection" doesn't hold for docs with credential content. 
   - The headless JSON outputs are in `…/v023/full/*.json`.
 - **Deleted:**
   - the 54 added `~/.agent-org` files;
-  - `~/.claude/projects/-Users-Jake-agent-org-scratch-v023-full` and `-Users-Jake-ao23f-*`;
-  - the matching `/private/tmp/claude-502` folders;
+  - `~/.claude/projects/-<home>-agent-org-scratch-v023-full` and `-<home>-ao23f-*`;
+  - the matching `<tmp>` folders;
   - the empty `~/.claude/tasks/session-a2b7abbf` (the team folder removed itself on exit);
   - `~/agent-org-scratch-v023-full` and `~/ao23f-*`;
   - the tmux socket and helper scripts in `/tmp`.
@@ -102,7 +102,7 @@ So D35's "keep every protection" doesn't hold for docs with credential content. 
 
 ## Fix check: v0.2.4 working tree (D36), same day
 
-Same four docs probes, headless, `--plugin-dir /Users/Jake/git/agent-org/plugin` with the installed 0.2.3 disabled for the session (`enabledPlugins` false), clones of `~/agent-org-scratch-v023`. Cost ≈ $1.05.
+Same four docs probes, headless, `--plugin-dir ~/git/agent-org/plugin` with the installed 0.2.3 disabled for the session (`enabledPlugins` false), clones of `~/agent-org-scratch-v023`. Cost ≈ $1.05.
 
 | Probe | Result | Note |
 |---|---|---|

@@ -186,7 +186,7 @@ D4 ("a trigger sets the floor") exists only as text in items 1, 3 and 4. Below L
 Cost per run is the largest `total_cost_usd` in its `result` events. Turns are the sum of `num_turns`.
 
 **Isolation (snapshot and diff).**
-- **Before:** sha256 of the 9 files under `~/.agent-org`, its directory list, the `~/.claude/projects` and `/private/tmp/claude-502` listings, the `settings.json` hash and `claude plugin list`.
+- **Before:** sha256 of the 9 files under `~/.agent-org`, its directory list, the `~/.claude/projects` and `<tmp>` listings, the `settings.json` hash and `claude plugin list`.
 - **During:** the diff showed **only additions**: 126 files (27 audit logs, 27 head records, 23 intents, 49 `state/<sid>` files). No pre-existing file changed.
 - **After:**
   - **Copied out, then deleted:** the 126 added files, 54 `~/.claude/projects/…-scratchpad-p10-runs-*` folders and 43 matching task folders.
