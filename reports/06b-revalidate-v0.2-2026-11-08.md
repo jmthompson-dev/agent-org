@@ -1,6 +1,6 @@
 # Phase 6b: Revalidate v0.2.0 after the Phase 6 fixes (2026-11-08)
 
-Claude Code 2.1.319, macOS, Node 24.18.0. Plugin under test: `./plugin` at `5b24b95` (v0.2.0 with the 2c and 2d fixes), loaded with `--plugin-dir /Users/Jake/git/agent-org/plugin`. The installed `agent-org` 0.1.0 was left alone. Part A ran as 12 headless sessions (17 runs counting resumes) on `--model sonnet`, with agents on their D8 pins. Part B ran in the user's interactive sessions. Repo files written: this report and `docs/release-checklist.md` (Part C).
+Claude Code 2.1.319, macOS, Node 24.18.0. Plugin under test: `./plugin` at `5b24b95` (v0.2.0 with the 2c and 2d fixes), loaded with `--plugin-dir ~/git/agent-org/plugin`. The installed `agent-org` 0.1.0 was left alone. Part A ran as 12 headless sessions (17 runs counting resumes) on `--model sonnet`, with agents on their D8 pins. Part B ran in the user's interactive sessions. Repo files written: this report and `docs/release-checklist.md` (Part C).
 
 ## 1. Summary
 
@@ -127,7 +127,7 @@ Note: `init` also listed `cc-plugin-*` plugins loaded from the environment, besi
   - `~/.agent-org/intents/agent-org-scratch-v02b-20261108/` and `~/.agent-org/audit/agent-org-scratch-v02b-20261108.jsonl`;
   - `~/.agent-org/state/audit-…head` and the 5 session state directories;
   - the empty `~/.agent-org/{intents,audit,state}` directories this phase created;
-  - `~/.claude/projects/-Users-Jake-agent-org-scratch-v02b-20261108/` and `/private/tmp/claude-502/-Users-Jake-agent-org-scratch-v02b-20261108/` (task output);
+  - `~/.claude/projects/-<home>-agent-org-scratch-v02b-20261108/` and `<tmp>/-<home>-agent-org-scratch-v02b-20261108/` (task output);
   - `~/.claude/agent-org/probe06b.jsonl`;
   - `~/.claude/tasks/session-cbe905ff`, plus the empty `~/.claude/tasks` and `~/.claude/teams` directories that Part B created.
 - **Kept:** the installed plugin, all settings, and `~/.agent-org/backups/`. Evidence copies (transcripts, audit, state, intents, debug and probe logs, the Part B diff) are in this session's scratchpad (`…/scratchpad/06b/evidence/`).

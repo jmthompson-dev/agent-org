@@ -89,7 +89,7 @@ Last `total_cost_usd` per process. Resumed sessions (r1b–r1d) cost more becaus
   - the scratch repos;
   - `~/.agent-org/intents/local-{3c25be30d11f,e48d3ede5436}/`, `audit/local-{2b374a2d2638,3c25be30d11f,e48d3ede5436}.jsonl` and their `.head` files;
   - 7 session state directories;
-  - `~/.claude/projects/-Users-Jake-agent-org-scratch-v021-20261111-{a,c,d}-app`, and the matching `/private/tmp/claude-502/…` task folders.
+  - `~/.claude/projects/-<home>-agent-org-scratch-v021-20261111-{a,c,d}-app`, and the matching `<tmp>/…` task folders.
 - **After:** every snapshot item compared identical. Debug log restored (`cmp` equal); `~/.agent-org` hashes and listing, settings, plugin list, marketplace list and projects listing identical. The real v0.2.0 audit log and intent weren't touched.
 - **Kept:**
   - the installed plugin;

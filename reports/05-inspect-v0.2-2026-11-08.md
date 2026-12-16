@@ -223,8 +223,8 @@ Run in a scratch repo, in an interactive `claude` session started with `--plugin
 
 - **Deleted:**
   - `~/agent-org-probe-20261108` (the repo, probe plugin, settings file and logs);
-  - `~/.claude/projects/-Users-Jake-agent-org-probe-20261108-repo/` (four sessions plus subagent transcripts);
-  - `/private/tmp/claude-502/-Users-Jake-agent-org-probe-20261108-repo/` (task outputs);
+  - `~/.claude/projects/-<home>-agent-org-probe-20261108-repo/` (four sessions plus subagent transcripts);
+  - `<tmp>/-<home>-agent-org-probe-20261108-repo/` (task outputs);
   - the scratch `chain/` and `d3/` test directories.
 - **Checked absent afterwards:** all of the above, plus `~/.claude/agent-org/`, `~/.claude/teams/` and `~/.claude/tasks/`. `~/.agent-org/` contains only `backups/`, as before.
 - **Untouched:**

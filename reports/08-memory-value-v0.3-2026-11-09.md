@@ -198,14 +198,14 @@ Model split, for example in s1-b-none-1: the PM ran on Opus, per its D8 pin ($0.
 
 **Evidence kept.** Everything below was copied to the session scratchpad before deletion (`…/scratchpad/08/evidence/s1/`, 16 MB):
 - the 30 `~/.claude/projects` session folders, with subagent transcripts
-- the 30 `/private/tmp/claude-502/<run slug>` task-output folders
+- the 30 `<tmp>/<run slug>` task-output folders
 - the 55 files the v0.2 hooks wrote under `~/.agent-org`
 
 Also kept: the fixtures, `runs/` (stream-json, stderr, accept results), `s1-results.jsonl`, `fixture-checks.log`, the probe hook and the notes. They're outside the repo and go away with the session.
 
 **Deleted:**
 - **`~/.claude/projects/`:** 30 `-private-tmp-claude-502-…-scratchpad-08-runs-s1-*` folders. They held no `memory/` directory: auto memory was disabled in all 30.
-- **`/private/tmp/claude-502/`:** 30 `-private-tmp-claude-502-…-scratchpad-08-runs-s1-*` folders.
+- **`<tmp>/`:** 30 `-private-tmp-claude-502-…-scratchpad-08-runs-s1-*` folders.
 - **`~/.agent-org/`:** exactly the 55 files absent from the pre-run snapshot (`find ~/.agent-org -type f | shasum`):
   - `audit/orderbook.jsonl` and `audit/stockroom-api.jsonl`
   - `state/audit-orderbook.head` and `state/audit-stockroom-api.head`
@@ -217,11 +217,11 @@ Also kept: the fixtures, `runs/` (stream-json, stderr, accept results), `s1-resu
 - **Diff:** the `~/.agent-org` diff again showed only additions.
 - **`~/.agent-org/`:** deleted 43 new files: the same two audit logs and two heads, 3 intents (`orderbook/2026-11-09-add-product-sku.md`, `orderbook/2026-11-09-customer-optional-phone.md`, `stockroom-api/2026-11-09-adjust-item-qty.md`) and 36 `state/<sid>` files. Then deleted 33 now-empty directories newer than the snapshot.
 - **`~/.claude/projects/`:** 15 `…-runs-s2-*` folders, **each including its auto memory folder** (`memory/`, empty).
-- **`/private/tmp/claude-502/`:** 15 `…-runs-s2-*` task folders, plus `cache-break-state-197cbb6e-….json`. That file is from session `197cbb6e` (the s2-a-auto-5 seed session); it was copied to the evidence folder, then deleted.
+- **`<tmp>/`:** 15 `…-runs-s2-*` task folders, plus `cache-break-state-197cbb6e-….json`. That file is from session `197cbb6e` (the s2-a-auto-5 seed session); it was copied to the evidence folder, then deleted.
 
 **Checked afterwards:**
 - **`~/.agent-org`:** after each stage, the file list and sha1s are **identical to the pre-run snapshot**: `audit`, `backups`, `intents/agent-org`, and `state` with the same 3 sessions plus `audit-agent-org.head`. The diff showed only additions during the runs, so no pre-existing file was changed.
-- **`~/.claude/projects` and `/private/tmp/claude-502`:** the listings equal the baseline.
+- **`~/.claude/projects` and `<tmp>`:** the listings equal the baseline.
 - **`~/.agent-org/memory/`:** never created (checked before the runs and after cleanup).
 - **`~/.claude/settings.json`:** untouched (mtime Nov 8 19:49).
 - **`~/.claude/agent-org/hook-debug.jsonl`:** untouched (mtime Nov 8 18:16); `AGENT_ORG_HOOK_DEBUG` was not set.

@@ -1,6 +1,6 @@
 # Release checklist v0.2.1 (2026-11-11)
 
-`docs/release-checklist.md` steps 0–16, run against `./plugin` 0.2.1 (working tree, uncommitted), loaded with `--plugin-dir /Users/Jake/git/agent-org/plugin`. Claude Code 2.1.322, macOS, Node 24.18.0.
+`docs/release-checklist.md` steps 0–16, run against `./plugin` 0.2.1 (working tree, uncommitted), loaded with `--plugin-dir ~/git/agent-org/plugin`. Claude Code 2.1.322, macOS, Node 24.18.0.
 
 **Who ran what:**
 - **You, interactively:** the team steps (2–7, 11, 12), steps 13 and 15, the screen checks for 9 and 10, in `~/agent-org-scratch-v021-checklist` (key `local-1fa67bf16cbc`).
@@ -72,7 +72,7 @@ Tagging, the `production` fast-forward and re-pinning the marketplace are yours.
   - 8 `audit/local-*.jsonl` files and their 8 head records;
   - 6 `intents/local-*` folders;
   - 14 session state directories;
-- 9 `~/.claude/projects/-Users-Jake-agent-org-scratch-v021-*` folders, with their `/private/tmp/claude-502/…` task folders;
+- 9 `~/.claude/projects/-<home>-agent-org-scratch-v021-*` folders, with their `<tmp>/…` task folders;
 - `~/.claude/tasks/session-{4621150f,4cade618,6c710331,88c5aed1}` and `~/.claude/teams/session-88c5aed1`.
 
 **Checked against the Part 2 snapshot:**

@@ -250,8 +250,8 @@ G4c  **Status:** VERIFIED
 - `~/agent-org-scratch-20261108`
 - `~/.agent-org/intents/` (holding G4's final intent)
 - `~/.claude/agent-org/hook-debug.jsonl` and `~/.claude/agent-org/`
-- `~/.claude/projects/-Users-Jake-agent-org-scratch-20261108/` (11 sessions plus subagent sidechains)
-- `/private/tmp/claude-502/-Users-Jake-agent-org-scratch-20261108/`
+- `~/.claude/projects/-<home>-agent-org-scratch-20261108/` (11 sessions plus subagent sidechains)
+- `<tmp>/-<home>-agent-org-scratch-20261108/`
 - the throwaway `CLAUDE_CONFIG_DIR`s from Part C and the probe directories
 
 **Kept:** the `settings.json` change and `~/.agent-org/backups/settings-20261108-073618.json`.

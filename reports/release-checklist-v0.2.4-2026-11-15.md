@@ -16,4 +16,4 @@ The rest of the v0.2.4 evidence is in `reports/release-checklist-v0.2.3-2026-11-
 
 **Cost:** $1.06 in total. Attempt 1 cost $0.49, attempt 2 $0.57, and the `/plugin` session made no model calls.
 
-**Evidence:** `/private/tmp/claude-502/-Users-Jake-git-agent-org/f4fc5e21-b6ad-40e1-9264-ab3e1e7415ab/scratchpad/v024/` (`evidence/` holds the transcripts, audit and intents; `s13-pane.txt` and `plugin-pane.txt` are the pane captures). The scratch repo and its state were deleted afterwards.
+**Evidence:** `<tmp>/-<home>-git-agent-org/f4fc5e21-b6ad-40e1-9264-ab3e1e7415ab/scratchpad/v024/` (`evidence/` holds the transcripts, audit and intents; `s13-pane.txt` and `plugin-pane.txt` are the pane captures). The scratch repo and its state were deleted afterwards.

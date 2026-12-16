@@ -163,7 +163,7 @@ Cost is the largest `total_cost_usd` per process. Per run, cost was higher than 
 
 ## 10. Cleanup and isolation
 
-- **Before:** a snapshot of `~/.agent-org` (files and dirs), the `~/.claude/projects` and `/private/tmp/claude-502` listings, the `settings.json` hash and `claude plugin list`.
+- **Before:** a snapshot of `~/.agent-org` (files and dirs), the `~/.claude/projects` and `<tmp>` listings, the `settings.json` hash and `claude plugin list`.
   - **This session's own state:** `state/1e53b832…/state.json` is written by the installed 0.2.1 plugin as I edit. It's excluded from the comparison and was left alone.
 - **During:** only additions: 131 files under `~/.agent-org` (intents, audit logs, heads, session state), 38 project folders (37 runs plus `reg-a-app`) and 34 task folders, all named `…scratchpad-p10-r…`. No pre-existing file changed.
 - **After:**
