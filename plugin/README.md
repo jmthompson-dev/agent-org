@@ -73,7 +73,7 @@ Hooks append to `~/.agent-org/audit/<repo key>.jsonl` (v0.2.0 logs named by the 
 
 ## Scope guard
 
-**In the working directory's repo (v0.2.2):** without an approval recorded in this session for the repo, a main-thread edit is **denied** in any of these cases:
+**In the working directory's repo (v0.2.2; v0.2.5 adds subagents):** an edit by the main thread **or any subagent** (subagent hooks carry the dispatching request's `prompt_id`, so a subagent is judged by that request's check and file count) is **denied** in any of these cases, unless an approval for the repo is active:
 - the request has no level check;
 - the check maps to Level 2+;
 - the edit would be the request's third file (v0.2.3: docs-only paths aren't counted toward this floor: `.md`, `.mdx`, `.rst` or `.txt` files (other files in `docs/` still count), with no risky kind; prompt files such as `SKILL.md`, `CLAUDE.md`, `.md` under `agents/`, `skills/`, `commands/`, `hooks/`, `.claude/`, and `requirements*.txt`, `constraints*.txt`, `CMakeLists.txt` still count; v0.2.4: a docs-only edit whose old or new text has auth, secret, credential or infra terms, e.g. `auth token`, `API key`, `password`, `OAuth`, `Terraform`, `CI/CD`, is denied and makes the request Level 2 by itself);
@@ -83,7 +83,7 @@ The last two raise the request to Level 2 (a `level` event with source `floor`).
 
 **Other repos, and payloads without a `prompt_id`:** a main-thread edit that would make more than 3 distinct files edited in the session, or the first edit of each risky kind, gets an `ask`. Once an edit of a kind has gone through, later files of that kind don't ask again.
 
-**Exempt:** paths outside the working directory's repo from the level gate, and `~/.agent-org/` and the scratchpad from both. Approving an intent (`**Status:** APPROVED`) records the approval for the session: it survives resume and compaction, not `/clear` or a fork.
+**Exempt:** paths outside the working directory's repo from the level gate, and `~/.agent-org/` and the scratchpad from both. Approving an intent (`**Status:** APPROVED`) records the approval for the session: it survives resume and compaction, not `/clear` or a fork. **v0.2.5:** an active approval waives the Level 2+ deny and the floors, never the level check itself: every request still needs its own check. The approval ends when its intent is set to `VERIFIED` (job done) or back to `PROPOSED` (re-plan), so it can't carry over to later, unrelated work; setting `APPROVED` again starts a new one. A subagent denied for a missing check or an unapproved Level 2+ request is told to stop and report to the main thread, which can run the check.
 
 ## State files
 

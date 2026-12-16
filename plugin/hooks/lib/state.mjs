@@ -1,5 +1,5 @@
 // agent-org: per-session state (D26, D28; P5 D1, D2, D5).
-//   ~/.agent-org/state/<session_id>/state.json   {approvals: [{repo, intent, mode, approvedAt}],
+//   ~/.agent-org/state/<session_id>/state.json   {approvals: [{repo, intent, mode, approvedAt, ended?}],
 //                                                 scope: {<repo>: [files]},
 //                                                 dispatch: {<agentId>: {promptId, toolUseId, agentType, teammate}},
 //                                                 finished: {<agentId>: ts}, riskySeen: {<repo>: [kinds]},
@@ -129,7 +129,8 @@ export function isTeammate(payload, state) {
 // The approval recorded for a repo in this session (latest wins), or null.
 export function approvalFor(state, repo) {
   if (!state || !Array.isArray(state.approvals)) return null;
-  const hits = state.approvals.filter((a) => a && a.repo === repo);
+  // v0.2.5 (D37): an approval marked `ended` (its intent reached VERIFIED or went back to PROPOSED) no longer counts.
+  const hits = state.approvals.filter((a) => a && a.repo === repo && !a.ended);
   return hits.length ? hits[hits.length - 1] : null;
 }
 

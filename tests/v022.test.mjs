@@ -183,7 +183,21 @@ const withKey = (k, v) => str({ ...all('n'), [k]: v });
   for (const n of ['b', 'c', 'd']) run('record.mjs', { hook_event_name: 'PostToolUse', session_id: sid, prompt_id: 'p8', cwd: W, tool_name: 'Edit', tool_input: { file_path: path.join(O, 'src', `${n}.js`) } });
   ok('exempt: another repo keeps the D28 session ask (4th file → ask)', decisionOf(edit('p8', path.join(O, 'src', 'e.js'))) === 'ask');
   ok('no prompt_id: legacy D28 (first edit → no decision)', decisionOf(run('guard.mjs', { hook_event_name: 'PreToolUse', session_id: 'lv-np', cwd: W, tool_name: 'Edit', tool_input: { file_path: src('a') } })) === 'none');
-  ok('specialists are not gated (agent-org developer edit, no check)', decisionOf(edit('p9', src('a'), { agent_id: 'ad1', agent_type: 'agent-org:full-stack-developer' })) === 'none');
+  // v0.2.5 (D37): subagents go through the dispatching request's level gate (hole: they used to skip it).
+  r = edit('p9', src('a'), { agent_id: 'ad1', agent_type: 'agent-org:full-stack-developer' });
+  ok('D37: a specialist edit with no level check for its request → deny, told to report to the main thread', decisionOf(r) === 'deny' && /report to the main thread/.test(reasonOf(r)), reasonOf(r));
+  r = edit('p9', src('a'), { agent_id: 'gp1', agent_type: 'general-purpose' });
+  ok('D37: a plain general-purpose subagent edit with no level check → deny', decisionOf(r) === 'deny' && /subagent edits are denied/.test(reasonOf(r)), reasonOf(r));
+  check('p12', ANS_N);
+  ok('D37: a subagent edit under a Level 1 check → no decision', decisionOf(edit('p12', src('a'), { agent_id: 'gp2', agent_type: 'general-purpose' })) === 'none');
+  ok('D37: a second subagent file → no decision', decisionOf(edit('p12', src('b'), { agent_id: 'gp2', agent_type: 'general-purpose' })) === 'none');
+  r = edit('p12', src('c'), { agent_id: 'gp2', agent_type: 'general-purpose' });
+  ok('D37: a subagent\'s 3rd file in the request → deny (file floor counts subagent edits too)', decisionOf(r) === 'deny' && /file 3 of this request/.test(reasonOf(r)), reasonOf(r));
+  check('p13', withKey('behavior', 'y'));
+  r = edit('p13', src('a'), { agent_id: 'gp3', agent_type: 'general-purpose' });
+  ok('D37: a subagent edit at Level 2 with no approval → deny', decisionOf(r) === 'deny' && /Subagents may not edit before the intent is approved/.test(reasonOf(r)), reasonOf(r));
+  ok('D37: a subagent deny is audited with its agent id', auditAll().some((x) => x.event === 'guard-deny' && x.agent_id === 'gp3' && x.flags[0] === 'level-gate'));
+
   ok('specialists get no allow for the level-check call', decisionOf(check('p9', ANS_N, '', { agent_id: 'ad1', agent_type: 'agent-org:full-stack-developer' })) === 'none' && !stateOf(sid).levels.p9);
   // outside git: files under the cwd are gated, files elsewhere are not
   const NG = path.join(TMP, 'nogit'); fs.mkdirSync(NG, { recursive: true });
@@ -195,7 +209,29 @@ const withKey = (k, v) => str({ ...all('n'), [k]: v });
   fs.mkdirSync(path.dirname(ip.file), { recursive: true });
   fs.writeFileSync(ip.file, `# Intent\n\n**Status:** APPROVED\n${ip.lines.join('\n')}\n**Level:** 2\n\n## Goal\ng\n`);
   rec.record({ session_id: 'lv-ap', tool_name: 'Write', cwd: W, tool_input: { file_path: ip.file, content: '' } });
-  ok('approval: an approved intent for this repo and session → no check needed', decisionOf(run('guard.mjs', { hook_event_name: 'PreToolUse', session_id: 'lv-ap', prompt_id: 'z1', cwd: W, tool_name: 'Edit', tool_input: { file_path: src('q') } })) === 'none');
+  // v0.2.5 (D37): an approval waives the Level 2+ deny, not the level check (hole: it used to waive everything).
+  const apEdit = (pid, file, extra = {}) => run('guard.mjs', { hook_event_name: 'PreToolUse', session_id: 'lv-ap', prompt_id: pid, cwd: W, tool_name: 'Edit', tool_input: { file_path: file }, ...extra });
+  const apCheck = (pid, answers) => run('guard.mjs', { hook_event_name: 'PreToolUse', session_id: 'lv-ap', prompt_id: pid, cwd: W, tool_name: 'Bash', tool_input: { command: `node "${G.RECORD_SCRIPT}" --level-check "${answers}"` } });
+  r = apEdit('z1', src('q'));
+  ok('D37: approved intent, but this request has no level check → deny', decisionOf(r) === 'deny' && /no level check/.test(reasonOf(r)), reasonOf(r));
+  apCheck('z1', withKey('behavior', 'y'));
+  ok('D37: approved intent + a Level 2 check → no decision (the approval waives the Level 2 deny)', decisionOf(apEdit('z1', src('q'))) === 'none');
+  ok('D37: approved intent + Level 2 check → a specialist may edit', decisionOf(apEdit('z1', src('r'), { agent_id: 'ap1', agent_type: 'agent-org:full-stack-developer' })) === 'none');
+  // the intent reaches VERIFIED: the approval ends
+  fs.writeFileSync(ip.file, `# Intent\n\n**Status:** VERIFIED\n${ip.lines.join('\n')}\n**Level:** 2\n\n## Goal\ng\n`);
+  rec.record({ session_id: 'lv-ap', tool_name: 'Write', cwd: W, tool_input: { file_path: ip.file, content: '' } });
+  ok('D37: VERIFIED marks the approval ended (kept, not deleted)', stateOf('lv-ap').approvals.length === 1 && Boolean(stateOf('lv-ap').approvals[0].ended));
+  apCheck('z2', withKey('behavior', 'y'));
+  r = apEdit('z2', src('q'));
+  ok('D37: after VERIFIED, a new Level 2 request is denied again (no blank check)', decisionOf(r) === 'deny' && /Level 2/.test(reasonOf(r)), reasonOf(r));
+  // re-approval restores it
+  fs.writeFileSync(ip.file, `# Intent\n\n**Status:** APPROVED\n${ip.lines.join('\n')}\n**Level:** 2\n\n## Goal\ng\n`);
+  rec.record({ session_id: 'lv-ap', tool_name: 'Write', cwd: W, tool_input: { file_path: ip.file, content: '' } });
+  ok('D37: setting APPROVED again records a fresh approval', decisionOf(apEdit('z2', src('q'))) === 'none');
+  fs.writeFileSync(ip.file, `# Intent\n\n**Status:** PROPOSED\n${ip.lines.join('\n')}\n**Level:** 2\n\n## Goal\ng\n`);
+  rec.record({ session_id: 'lv-ap', tool_name: 'Write', cwd: W, tool_input: { file_path: ip.file, content: '' } });
+  ok('D37: back to PROPOSED (re-plan) ends the approval too', decisionOf(apEdit('z2', src('q'))) === 'deny');
+  fs.writeFileSync(ip.file, `# Intent\n\n**Status:** IMPLEMENTED\n${ip.lines.join('\n')}\n**Level:** 2\n\n## Goal\ng\n`);
   // fail open
   const bd = path.join(HOME, '.agent-org/state', 'lv-bad'); fs.mkdirSync(bd, { recursive: true }); fs.writeFileSync(path.join(bd, 'state.json'), '{corrupt');
   r = run('guard.mjs', { hook_event_name: 'PreToolUse', session_id: 'lv-bad', prompt_id: 'b1', cwd: W, tool_name: 'Edit', tool_input: { file_path: src('a') } });

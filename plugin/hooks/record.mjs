@@ -60,6 +60,7 @@ export function lastOutcome(text) {
 }
 
 const STATUS_APPROVED = /^\s*\*\*Status:\*\*\s*APPROVED\s*$/m;
+const STATUS_ENDED = /^\s*\*\*Status:\*\*\s*(?:VERIFIED|PROPOSED)\s*$/m;
 const MODE_TEAM = /^\s*(?:[-*]\s+)?\*\*Mode:\*\*\s*`?team\b/im;
 
 export function intentApproval(text) {
@@ -229,6 +230,17 @@ export function record(payload) {
         }
       } catch { /* fail open */ }
       const ap = intentApproval(text);
+      // v0.2.5: an approval ends when its intent is VERIFIED (the job is done) or back to PROPOSED (a re-plan),
+      // so it no longer waives the level gate for later, unrelated requests in the same session.
+      // The record is kept and marked `ended` (not deleted), so the F6 and owner-condition checks above still know
+      // the intent was approved; approvalFor() and the team gate ignore ended approvals.
+      if (!ap && key && STATUS_ENDED.test(text)) {
+        updateState(sid, (s) => {
+          s.approvals = s.approvals.map((a) => (a && a.intent === id && !a.ended ? { ...a, ended: new Date().toISOString() } : a));
+          return s;
+        });
+        return;
+      }
       if (!ap || !key) return;
       updateState(sid, (s) => {
         s.approvals = s.approvals.filter((a) => !(a && a.intent === id));

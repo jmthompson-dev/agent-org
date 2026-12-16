@@ -442,6 +442,9 @@ const promptIdOf = (payload) => (typeof payload.prompt_id === 'string' && payloa
 
 export const LEVEL_MISSING_REASON = () => `agent-org guard: this request has no level check, so the edit is denied. Before the first file edit of each request, run exactly one Bash call: ${levelCheckCommand()} with each ? set to y, n or ? (unsure counts as yes). ${questionList()} Any Level 3 y/? → Level 3; else any Level 2 y/? → Level 2; else Level 1. Then retry the edit at Level 1, or load agent-org:deliver at Level 2+.`;
 
+// v0.2.5 (D37): a subagent can't run the level check (rule 10 is main-thread only), so its deny says who must.
+export const SUB_LEVEL_MISSING_REASON = 'agent-org guard: this request has no level check yet, so subagent edits are denied. Stop and report to the main thread: it runs the level check (and, at Level 2+, gets the intent approved) before dispatching edits.';
+
 const samePath = (a, b) => {
   if (!a || !b) return false;
   const x = realpathLoose(path.resolve(a));
@@ -601,7 +604,7 @@ export function decide(payload, state = null, env = process.env) {
     if (!type.startsWith('agent-org:') || typeof input.name !== 'string' || !input.name) return;
     if (!session) return; // state unreadable: fail open
     const repo = cwdRepo();
-    if (session.approvals.some((a) => a && a.repo === repo.key && a.mode === 'team')) return;
+    if (session.approvals.some((a) => a && a.repo === repo.key && a.mode === 'team' && !a.ended)) return;
     denies.push({
       rule: 'team-gate',
       reason: 'agent-org guard: named agent-org dispatches start agent teams, and this session has no approved Mode: team. Dispatch without a name, or re-plan with the PM and get the team mode approved.',
@@ -625,18 +628,19 @@ export function decide(payload, state = null, env = process.env) {
   });
 
   // v0.2.2 (D34): the level gate for one main-thread edit inside the cwd's repo.
-  const levelGate = (pid, abs, rid, sensitive = false) => {
+  const levelGate = (pid, abs, rid, sensitive = false, sub = false) => {
     const repo = rid.key;
+    const who = sub ? { agent_id: me, agent_type: agentType } : {};
     const chk = session.levels && session.levels[pid];
     if (!chk || typeof chk.level !== 'number') {
-      denies.push({ rule: 'level-check-missing', reason: LEVEL_MISSING_REASON() });
-      effects.push({ kind: 'audit', repo: rid, rec: { event: 'guard-deny', flags: ['level-check-missing'], prompt: pid } });
+      denies.push({ rule: 'level-check-missing', reason: sub ? SUB_LEVEL_MISSING_REASON : LEVEL_MISSING_REASON() });
+      effects.push({ kind: 'audit', repo: rid, rec: { event: 'guard-deny', ...who, flags: ['level-check-missing'], prompt: pid } });
       return;
     }
     if (chk.level >= 2) {
       const why = chk.answers && typeof chk.answers === 'object' ? triggered(chk.answers) : [];
-      denies.push({ rule: 'level-gate', reason: `agent-org guard: this request is Level ${chk.level}${why.length ? ` (level check: ${why.join(', ')})` : ''}. Load the agent-org:deliver skill; nothing is implemented without an approved intent.` });
-      effects.push({ kind: 'audit', repo: rid, rec: { event: 'guard-deny', flags: ['level-gate', `level-${chk.level}`], prompt: pid } });
+      denies.push({ rule: 'level-gate', reason: `agent-org guard: this request is Level ${chk.level}${why.length ? ` (level check: ${why.join(', ')})` : ''}. ${sub ? 'Subagents may not edit before the intent is approved; report this to the main thread.' : 'Load the agent-org:deliver skill; nothing is implemented without an approved intent.'}` });
+      effects.push({ kind: 'audit', repo: rid, rec: { event: 'guard-deny', ...who, flags: ['level-gate', `level-${chk.level}`], prompt: pid } });
       return;
     }
     const byRepo = session.reqFiles && session.reqFiles[pid] && typeof session.reqFiles[pid] === 'object' ? session.reqFiles[pid] : {};
@@ -675,16 +679,17 @@ export function decide(payload, state = null, env = process.env) {
     effects.push({ kind: 'reqfile', promptId: pid, repo, file: abs });
   };
 
-  // v0.2: scope growth (main thread only).
+  // v0.2: scope growth. v0.2.5 (D37): subagents too, inside the cwd's repo with a prompt_id (their hooks carry the
+  // dispatching request's prompt_id, so they're judged by that request's level check and file count).
   safe(() => {
-    if (!EDIT_TOOLS.has(tool) || agentType || scratch || !session) return;
+    if (!EDIT_TOOLS.has(tool) || scratch || !session) return;
     const target = editTarget(input);
     if (!target) return;
     const abs = resolvePath(target, cwd);
     if (orgSubdir('').some((d) => isUnder(abs, d)) || isUnder(abs, path.join(home(), '.agent-org'))) return;
     const rid = repoIdOfFile(abs, cwd);
     const repo = rid.key;
-    if (approvalFor(session, repo)) return;
+    const sub = Boolean(agentType);
     // v0.2.2 (D34): inside the cwd's repo, with a prompt_id, the level gate replaces the D28 counter and risky ask.
     const pid = promptIdOf(payload);
     let cwdId = null;
@@ -692,9 +697,22 @@ export function decide(payload, state = null, env = process.env) {
     const inCwdRepo = cwdId && rid.top && samePath(rid.top, cwdId.top)
       && (isUnder(abs, cwdId.top) || isUnder(realpathLoose(abs), realpathLoose(cwdId.top)));
     if (pid && inCwdRepo) {
-      levelGate(pid, abs, rid, sensitiveDocContent(input));
+      // v0.2.5 (D37): an approval waives the Level 2+ deny and the floors, not the level check itself, so a new,
+      // unrelated request in the same session still needs its own check.
+      if (approvalFor(session, repo)) {
+        const chk = session.levels && session.levels[pid];
+        if (!chk || typeof chk.level !== 'number') {
+          denies.push({ rule: 'level-check-missing', reason: sub ? SUB_LEVEL_MISSING_REASON : LEVEL_MISSING_REASON() });
+          effects.push({ kind: 'audit', repo: rid, rec: { event: 'guard-deny', agent_id: me, agent_type: agentType || undefined, flags: ['level-check-missing', 'approved'], prompt: pid } });
+        }
+        return;
+      }
+      levelGate(pid, abs, rid, sensitiveDocContent(input), sub);
       return;
     }
+    if (approvalFor(session, repo)) return;
+    // Subagent edits outside the cwd's repo, or without a prompt_id, aren't counted (record.mjs counts the main thread).
+    if (sub) return;
     const seen = Array.isArray(session.scope[repo]) ? session.scope[repo] : [];
     if (seen.some((f) => samePath(f, abs))) return; // already edited this session
     const root = rid.top;
